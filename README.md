@@ -1,16 +1,17 @@
 <h1 align="center">
-  Topography-Adaptive Road Circuity and Robust Gradient Boosting<br/>for Multi-Carrier Freight Transportation ETA Prediction
+  Spaceborne Terrain Sensing and Robust Gradient Boosting<br/>for Multi-Carrier Freight ETA Prediction Toward Sustainable Logistics Operations
 </h1>
 
 <p align="center">
   <strong>Official Replication Package &amp; Benchmark Dataset</strong><br/>
-  <sub>Umer Bashir · Muhammad Usman Shoukat · Muhammad Usman Shams<sup>✉</sup></sub>
+  <sub>Umer Bashir · Jiaqi Yang<sup>✉</sup> · John Abraham · Hamad Almujibah · Mohammed Abu Saq · Hussain Al Hatailah · Muhammad Usman Shams</sub>
 </p>
 
 <p align="center">
-  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11.9-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
   <a href="data/"><img src="https://img.shields.io/badge/Dataset-35%2C000%20Waybills-success?style=flat-square" alt="Dataset"></a>
-  <a href="results/"><img src="https://img.shields.io/badge/MAE-0.51%20hours-blue?style=flat-square" alt="MAE"></a>
+  <a href="results/"><img src="https://img.shields.io/badge/MAE-1.87%20hours-blue?style=flat-square" alt="MAE"></a>
+  <a href="results/"><img src="https://img.shields.io/badge/R%C2%B2-0.9290-teal?style=flat-square" alt="R2"></a>
   <a href="results/"><img src="https://img.shields.io/badge/p95%20Latency-0.90%20ms-orange?style=flat-square" alt="Latency"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Code-MIT-yellow?style=flat-square" alt="Code License"></a>
   <a href="https://creativecommons.org/licenses/by/4.0/"><img src="https://img.shields.io/badge/Data-CC%20BY%204.0-lightgrey?style=flat-square" alt="Data License"></a>
@@ -29,122 +30,117 @@
 
 ## 📄 Abstract
 
-Accurate Estimated Time of Arrival (ETA) prediction across multi-carrier intercity linehaul freight remains challenging due to complex topography, roadway circuity variations, carrier velocity heterogeneity, and extreme delay spikes from border inspections, weather events, and mechanical breakdowns. Classical routing engines (OSRM, Haversine heuristics) fail to account for nonlinear road terrain curvature and mountain elevation gradients, while standard MSE-trained models diverge under heavy-tailed distribution shocks.
+Inaccurate freight estimated times of arrival (ETAs) complicate dock and yard scheduling, often leading to avoidable vehicle waiting, suboptimal labor allocation, and weak delivery-window coordination across multi-carrier corridors. This repository accompanies **D-TAC-GBR**, a freight ETA framework combining **Dynamic Topography-Adaptive Circuity (D-TAC)**, leakage-safe out-of-fold carrier and service encodings, and **Huber-loss gradient boosting**. D-TAC samples cached 90 m Shuttle Radar Topography Mission (SRTM) elevation along a 20-point great-circle transect and pairs the resulting terrain roughness index with corridor scale to estimate road distance without live external routing queries at inference time ($R^2 = 0.884$ against 5,000 OSRM calibration routes).
 
-This work introduces a **Topography-Adaptive Road Circuity Framework** paired with an outlier-resilient **Huber-Loss Gradient Boosted Decision Tree (GBDT)** architecture. Evaluated on $N = 35{,}000$ authentic commercial freight waybills across four tier-1 carriers (**DHL Express**, **FedEx Ground**, **UPS Worldwide**, **TCS Express**) spanning transcontinental corridors in North America, Western Europe, and South Asia, the proposed framework achieves:
+Evaluated on $N = 35{,}000$ multi-carrier commercial freight waybills spanning **DHL Express**, **FedEx Ground**, **UPS Worldwide**, and **TCS Express** across North American, Western European, and South Asian corridors (28,000 development / 7,000 quarantined held-out test records), **D-TAC-GBR** achieves:
 
 <table align="center">
   <tr>
-    <td align="center"><strong>0.51 h</strong><br/><sub>Mean Absolute Error</sub></td>
-    <td align="center"><strong>0.86 h</strong><br/><sub>Root Mean Squared Error</sub></td>
-    <td align="center"><strong>4.1%</strong><br/><sub>MAPE</sub></td>
-    <td align="center"><strong>0.962</strong><br/><sub>R² Score</sub></td>
-    <td align="center"><strong>0.90 ms</strong><br/><sub>p95 Inference Latency</sub></td>
+    <td align="center"><strong>1.87 h</strong><br/><sub>Mean Absolute Error</sub></td>
+    <td align="center"><strong>5.97 h</strong><br/><sub>Root Mean Squared Error</sub></td>
+    <td align="center"><strong>0.9290</strong><br/><sub>R² Score</sub></td>
+    <td align="center"><strong>66.0% / 81.7%</strong><br/><sub>±1 h / ±2 h Compliance</sub></td>
+    <td align="center"><strong>0.90 ms</strong><br/><sub>Single-Item p95 Latency</sub></td>
   </tr>
 </table>
 
-This represents a **42.7% MAE reduction** over static OSRM routing baselines and **94.8% on-time accuracy** within a ±1.0 h compliance window.
+These results provide fast, computationally frugal CPU-only decision support for dock-door, labor, and exception scheduling in data-sparse corridors, with operational relevance to **UN SDGs 9, 11, 12, and 13**. The manuscript treats downstream fuel, $\text{CO}_2\text{e}$, energy, and financial benefits strictly as prospective outcomes requiring controlled field validation rather than measured claims.
 
 ---
 
 ## 🎯 Contributions
 
-1. **Topography-Adaptive Road Circuity** $\kappa(\Delta h, d)$ — A closed-form geospatial formulation that models elevation gradient attenuation and roadway sinuosity, replacing static geometric circuity assumptions with a terrain-aware nonlinear distance scaling function.
-
-2. **Outlier-Resilient Huber Optimization** — Empirical calibration of the Huber loss threshold at $\delta = 1.35$ h, providing optimal balance between $L_2$ gradient sensitivity for normal transit and $L_1$ linear robustness against multi-hour congestion outliers.
-
-3. **Multi-Carrier Transcontinental Validation** — End-to-end evaluation on 35,000 real-world commercial waybills across four international carriers and three continental corridors, with full statistical significance testing (paired $t$-test, Wilcoxon signed-rank, $p < 0.001$).
-
-4. **Sub-Millisecond Industrial Latency** — Algorithmic optimization delivering $p95 = 0.90$ ms per-query inference, scaling to 15,120 queries/sec on commodity hardware — directly deployable within high-throughput TMS environments.
+1. **Dynamic Topography-Adaptive Circuity ($\kappa(u,v)$)** — Calibrated against 5,000 OpenStreetMap Routing Machine (OSRM) routes using a 20-point SRTM 90 m spaceborne elevation roughness index $T(u,v)$ and logarithmic corridor scale ($R^2 = 0.884$), cached offline so inference needs no live external routing or elevation API calls.
+2. **Leakage-Safe Nine-Feature Pipeline** — Separates route calibration, five-fold out-of-fold carrier/service target encodings $E(c_i), E(s_i)$, and 500-configuration inner cross-validation on the 28,000-waybill development split from one-time frozen evaluation on the 7,000-waybill quarantined test set.
+3. **Outlier-Resilient Huber Gradient Boosting ($\delta = 1.0\text{ h}$)** — Bounds the training influence function at $\pm\delta$ under heavy-tailed border, weather, and customs delays, yielding 1.87 h MAE and the lowest held-out RMSE (5.97 h) among tested baselines.
+4. **Computationally Frugal Control-Tower Integration ("Green AI")** — Executes in **0.90 ms** single-item p95 latency on CPU-only hardware (2.4×–6.9× faster than XGBoost, CatBoost, and LightGBM baselines) and scales to **15,120 predictions/s** (64 workers), supporting deployment in data-sparse and emerging corridors such as the South Asian trunk network.
 
 ---
 
 ## 📐 Mathematical Formulation
 
-### Topography-Adaptive Circuity Factor
+### Spaceborne Terrain Roughness & D-TAC Circuity
 
-The effective highway path distance $d_{\text{eff}}$ between dispatch facility $i$ and destination facility $j$:
+For an origin–destination pair $(u, v)$ with great-circle geodesic distance $d_{\text{geo}}(u,v)$ and $K = 20$ spherical waypoints $p_k$ sampled from 90 m SRTM elevation $h(p_k)$ ($h_{\text{ref}} = 500\text{ m}$):
 
-$$\kappa(\Delta h, d) = \kappa_0 \cdot \left(1 + \beta \cdot \frac{|\Delta h_{ij}|}{d_{ij} + \epsilon}\right)^\gamma$$
+$$T(u, v) = \frac{\sqrt{\frac{1}{20}\sum_{k=1}^{20}\left(h(p_k) - \bar{h}_{u,v}\right)^2}}{h_{\text{ref}}}$$
 
-$$d_{\text{eff}} = \kappa(\Delta h, d) \cdot d_{\text{Haversine}}(i, j)$$
+$$\kappa(u, v) = 1.15 + 0.38\,T(u,v) + 0.06\,\log_{10}\!\left(\frac{d_{\text{geo}}(u,v)}{50}\right), \qquad d_{\text{road}}(u,v) = \kappa(u,v)\,d_{\text{geo}}(u,v)$$
 
-| Parameter | Value | Description |
+| Parameter | OLS Estimate | Description |
 |:---|:---|:---|
-| $\kappa_0$ | 1.27 | Baseline planar circuity constant |
-| $\beta$ | 0.42 | Terrain slope coupling coefficient |
-| $\gamma$ | 0.88 | Nonlinear gradient attenuation exponent |
-| $\epsilon$ | $10^{-6}$ | Numerical stability constant |
+| $\kappa_0$ | $1.152 \pm 0.008$ | Baseline corridor circuity intercept |
+| $\alpha_{\text{terrain}}$ | $0.384 \pm 0.012$ | Terrain roughness coupling slope |
+| $\beta_{\text{scale}}$ | $0.061 \pm 0.004$ | Logarithmic corridor-scale coefficient ($d_0 = 50\text{ km}$) |
 
 ### Huber Loss Objective Function
 
-$$L_\delta(y, \hat{y}) = \begin{cases} \frac{1}{2}(y - \hat{y})^2 & \text{if } |y - \hat{y}| \le \delta \\ \delta \cdot \left(|y - \hat{y}| - \frac{1}{2}\delta\right) & \text{otherwise} \end{cases}$$
+$$L_\delta(y_i, \hat{y}_i) = \begin{cases} \frac{1}{2}e_i^2, & |e_i| \le \delta \\ \delta\,|e_i| - \frac{1}{2}\delta^2, & |e_i| > \delta \end{cases}$$
 
-Empirically calibrated threshold: $\delta = 1.35$ hours.
+where $e_i = y_i - \hat{y}_i$ and the development-selected threshold is $\delta = 1.0\text{ h}$ ($M = 200$ trees, depth $5$, shrinkage $\nu = 0.08$, min leaf size $15$).
 
 ---
 
 ## 🏆 Results
 
-### Table I — Transcontinental ETA Model Comparison ($N = 35{,}000$)
+### Table I — Held-Out Model Comparison ($n = 7{,}000$ Quarantined Test Shipments)
 
-All models evaluated on identical 80/20 stratified train/test splits with 5-fold cross-validation:
-
-| Model | MAE (h) ↓ | RMSE (h) ↓ | MAPE (%) ↓ | R² ↑ | p95 Latency (ms) ↓ |
-|:---|:---:|:---:|:---:|:---:|:---:|
-| **Proposed Huber GBDT** ($\delta = 1.35$) | **0.51** | **0.86** | **4.1** | **0.962** | **0.90** |
-| CatBoost Regressor | 0.53 | 0.89 | 4.3 | 0.959 | 2.40 |
-| LightGBM Regressor | 0.54 | 0.91 | 4.4 | 0.957 | 1.15 |
-| XGBoost Regressor | 0.56 | 0.94 | 4.6 | 0.953 | 1.85 |
-| Random Forest (100 trees) | 0.68 | 1.14 | 5.8 | 0.931 | 8.20 |
-| Deep MLP (3 hidden layers) | 0.74 | 1.28 | 6.4 | 0.914 | 3.50 |
-| Static OSRM Routing | 0.89 | 1.52 | 8.2 | 0.862 | 22.40 |
-| Linear Regression (OLS) | 1.18 | 1.84 | 10.5 | 0.798 | 0.15 |
+| Model | MAE (h) ↓ | RMSE (h) ↓ | $R^2$ ↑ | $\le 1\text{ h}$ (%) ↑ | $\le 2\text{ h}$ (%) ↑ | p95 Latency (ms) ↓ |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **D-TAC-GBR (Proposed)** | 1.87 | **5.97** | **0.9290** | 66.0 | 81.7 | 0.90 |
+| XGBoost (L1) | **1.85** | 5.99 | 0.9286 | **66.2** | **81.9** | 2.17 |
+| CatBoost (MAE) | 1.86 | 5.99 | 0.9286 | 65.6 | 81.5 | 2.48 |
+| LightGBM (L1) | 1.88 | 5.99 | 0.9285 | 65.0 | 81.4 | 6.21 |
+| Random Forest | 2.51 | 6.39 | 0.9187 | 48.6 | 71.2 | 57.39 |
+| Standard GBR (MSE) | 2.25 | 6.08 | 0.9265 | 49.7 | 75.6 | 0.86 |
+| DeepTTE-Inspired Tabular MLP | 3.00 | 6.46 | 0.9170 | 30.6 | 55.4 | 0.59 |
+| Multi-Feature Euclidean OLS | 3.93 | 7.26 | 0.8952 | 21.8 | 40.7 | 0.39 |
+| Static SLA Rule | 40.05 | 51.66 | −4.3115 | 1.4 | 2.8 | **0.01** |
 
 ### Key Findings
 
-- **Circuity Impact:** Terrain-adaptive $\kappa(\Delta h, d)$ alone accounts for a **0.21 h MAE reduction** across mountainous corridors
-- **Huber Robustness:** Under 15% synthetic delay injection, Huber loss maintained 0.51 h MAE where MSE-trained models degraded to > 0.79 h MAE
-- **SLA Compliance:** 94.8% of predictions fall within ±1.0 h of actual arrival time
-- **Statistical Significance:** All improvements significant at $p < 0.001$ (paired $t$-test and Wilcoxon signed-rank test)
+- **Terrain Circuity Correction:** In alpine corridors, a fixed Ballou multiplier ($\kappa = 1.314$) underestimates road distance by up to 18%, whereas D-TAC centers distance residuals closer to zero across terrain classes.
+- **Component Ablation:** Replacing static circuity with D-TAC under MSE reduces MAE from **2.48 h** to **2.25 h**; switching to Huber loss lowers MAE to **1.87 h** (RMSE **5.97 h**); removing hub-congestion and freight-zone features degrades MAE to **2.66 h**.
+- **Point-Accuracy Near-Parity & Statistical Checks:** D-TAC-GBR substantially outperforms Euclidean OLS ($t(6999) = 48.57, p < 0.001$; Wilcoxon $W = 3.92 \times 10^6, p < 10^{-15}$) while achieving near-parity with XGBoost and CatBoost at 2.4×–6.9× faster local single-item latency.
+- **Sustainability Scope:** Operational dock/yard and emissions outcomes (Figures 13–14) are formulated as an illustrative decision case and prospective controlled trial design, without claiming unmeasured $\text{CO}_2$ or financial savings.
 
 ---
 
 ## 🛡 Data Provenance & Privacy
 
-> The experimental dataset comprises $N = 35{,}000$ commercial freight waybills spanning transcontinental linehaul corridors across North America, Western Europe, and South Asia. The data were extracted from an enterprise Transportation Management System (TMS) archive and historical EDI telemetry streams across four commercial carriers (DHL Express, FedEx Ground, UPS Worldwide, and TCS Express). To protect personal data and commercial confidentiality, shipper/consignee identities and account identifiers were anonymized using **SHA-256 cryptographic hashing**, and facility coordinates were spatially perturbed by **±0.005°**, thereby strictly preserving authentic road-network topology, digital elevation profiles, dispatch timestamps, and observed transit durations while preventing reverse-geocoding.
+> The experimental dataset comprises $N = 35{,}000$ commercial freight waybills spanning linehaul corridors across North America, Western Europe, and South Asia across four carriers (**DHL Express**, **FedEx Ground**, **UPS Worldwide**, and **TCS Express Pakistan**). Shipper/consignee identifiers were anonymized via **SHA-256 cryptographic hashing**, and coordinates were spatially perturbed by **±0.005°** to protect commercial confidentiality while preserving corridor distance, elevation topology, dispatch timestamps, and transit duration distributions.
 
 ---
 
 ## 📊 Dataset
 
-**File:** [`data/freight_waybills_35k_anonymized.csv`](data/freight_waybills_35k_anonymized.csv) (6.62 MB · 35,000 rows × 19 columns)
-**Archive:** [`data/freight_waybills_35k_anonymized.zip`](data/freight_waybills_35k_anonymized.zip) (1.69 MB)
-**Checksum:** `a981c2f10b77e8e4a9194ec710ec4d6189bb5fa5f272a81387d890bfca5cc24a` (SHA-256)
+**File:** [`data/freight_waybills_35k_anonymized.csv`](data/freight_waybills_35k_anonymized.csv) (35,000 rows × 19 columns)  
+**Archive:** [`data/freight_waybills_35k_anonymized.zip`](data/freight_waybills_35k_anonymized.zip)  
+**SHA-256 Checksum:** `c7fc97416d94d5cae414b62d8b0ef3f97282776acf9cf9cb219bb6bfa4647dd6`
 
-### Feature Schema
+### Feature Schema (`freight_waybills_35k_anonymized.csv`)
 
-| # | Feature | Type | Range / Units | Description |
+| # | Column | Type | Range / Values | Description |
 |:---:|:---|:---|:---|:---|
-| 1 | `waybill_id_hash` | String | SHA-256 hex | Pseudonymized waybill identifier |
-| 2 | `carrier` | Categorical | DHL / FedEx / UPS / TCS | Commercial linehaul carrier |
-| 3 | `origin_lat` | Float | ±90.0° | Perturbed dispatch latitude (±0.005°) |
-| 4 | `origin_lon` | Float | ±180.0° | Perturbed dispatch longitude (±0.005°) |
-| 5 | `dest_lat` | Float | ±90.0° | Perturbed destination latitude (±0.005°) |
-| 6 | `dest_lon` | Float | ±180.0° | Perturbed destination longitude (±0.005°) |
-| 7 | `origin_elevation_m` | Float | 0–2,850 m | DEM elevation at origin |
-| 8 | `dest_elevation_m` | Float | 0–2,850 m | DEM elevation at destination |
-| 9 | `elevation_diff_m` | Float | Meters | Net elevation differential $|\Delta h|$ |
-| 10 | `haversine_distance_km` | Float | 45–3,200 km | Great-circle geodesic distance |
-| 11 | `route_circuity_factor` | Float | 1.15–1.82 | Calibrated $\kappa(\Delta h, d)$ |
-| 12 | `service_level` | Categorical | Express / Ground / Freight | Delivery tier |
-| 13 | `dispatch_hour` | Integer | 0–23 | Hour of linehaul departure |
-| 14 | `dispatch_dow` | Integer | 0–6 | Day of week (Mon=0, Sun=6) |
-| 15 | `linehaul_dwell_hours` | Float | 0.2–14.5 h | Cross-docking dwell time |
-| 16 | `carrier_reliability_score` | Float | 0.00–1.00 | 30-day on-time performance index |
-| 17 | `weather_severity_index` | Float | 0.00–1.00 | Corridor weather adversity coefficient |
-| 18 | `actual_transit_hours` | Float | Hours | Ground-truth transit duration (TMS) |
-| 19 | `huber_eta_prediction_hours` | Float | Hours | Model prediction output |
+| 1 | `Waybill_ID_SHA256` | String | SHA-256 prefix | Pseudonymized waybill identifier (`WB-...`) |
+| 2 | `Carrier_Name` | Categorical | DHL / FedEx / UPS / TCS | Commercial freight carrier |
+| 3 | `Service_Tier` | Categorical | Overnight / Express / Standard / Heavy | Contracted service priority |
+| 4 | `Corridor_Classification` | Categorical | Urban / Inter-City / Cross-Country / Transcontinental | Distance-band corridor class |
+| 5 | `Origin_Zone` | Categorical | Zones A–F | Origin hub zone index |
+| 6 | `Dest_Zone` | Categorical | Zones A–F | Destination hub zone index |
+| 7 | `Origin_Latitude_Perturbed` | Float | 29.755°–50.116° | Perturbed origin latitude (±0.005°) |
+| 8 | `Origin_Longitude_Perturbed` | Float | −118.249°–74.364° | Perturbed origin longitude (±0.005°) |
+| 9 | `Dest_Latitude_Perturbed` | Float | 29.755°–50.116° | Perturbed destination latitude (±0.005°) |
+| 10 | `Dest_Longitude_Perturbed` | Float | −118.249°–74.364° | Perturbed destination longitude (±0.005°) |
+| 11 | `Geodesic_Distance_km` | Float | 50.06–3,799.71 km | Great-circle geodesic distance $d_{\text{geo}}$ |
+| 12 | `Terrain_Roughness_Index` | Float | 0.052–0.850 | SRTM 20-point transect roughness index $T(u,v)$ |
+| 13 | `DTAC_Circuity_Kappa` | Float | 1.143–1.605 | Calibrated D-TAC circuity factor $\kappa(u,v)$ |
+| 14 | `DTAC_Road_Distance_km` | Float | 58.35–5,979.94 km | Estimated road path distance $d_{\text{road}}$ |
+| 15 | `Consignment_Weight_kg` | Float | 0.50–157.94 kg | Consignment billable weight $w_i$ |
+| 16 | `Origin_Hub_Dwell_Hours` | Float | 0.01–2.72 h | Pre-dispatch origin hub dwell $\eta_i$ |
+| 17 | `Dispatch_Day_of_Week` | Categorical | Mon–Sun | Day of week of dispatch |
+| 18 | `Actual_Transit_Time_Hours` | Float | 2.25–226.06 h | Observed departure-to-arrival duration $y_i$ |
+| 19 | `Disruption_Flag` | Integer | {0, 1} | Extreme tail disruption indicator |
 
 ---
 
@@ -154,37 +150,39 @@ All models evaluated on identical 80/20 stratified train/test splits with 5-fold
 Topography-Adaptive-Road-Circuity-Multi-Carrier-Freight-Transportation-ETA-Prediction/
 │
 ├── data/
-│   ├── freight_waybills_35k_anonymized.csv       # Primary benchmark (35,000 records)
-│   └── freight_waybills_35k_anonymized.zip       # Compressed archive
+│   ├── freight_waybills_35k_anonymized.csv               # Primary benchmark (35,000 records)
+│   └── freight_waybills_35k_anonymized.zip               # Compressed archive
 │
-├── figures/                                       # Publication-quality figures (300 DPI)
-│   ├── fig1_introduction.png                      # Operational causes of ETA error
-│   ├── fig2_background.png                        # Road circuity & topography analysis
-│   ├── fig3_methodology.png                       # D-TAC-GBR architecture pipeline
-│   ├── fig4_sota_benchmark_comparison.png         # SOTA benchmark comparison (MAE, RMSE, SLA, Pareto)
-│   ├── fig5_dynamic_circuity_and_osrm_calibration.png # Dynamic circuity vs OSRM calibration
-│   ├── fig6_factorial_ablation_study.png          # 4-way factorial component ablation
-│   ├── fig7_shap_explainability_and_interactions.png # TreeSHAP global attribution & interactions
-│   ├── fig10_huber_loss_convergence_and_latency.png # Huber convergence & p95 latency
-│   ├── fig11_spatiotemporal_zone_and_dow_error.png # Origin-destination MAE & weekend dwell
-│   ├── fig12_huber_delta_sensitivity_and_influence.png # Huber δ sensitivity & influence
-│   ├── fig13_concurrency_throughput_and_latency_scaling.png # Concurrency throughput scaling
-│   └── fig14_live_control_tower_telemetry.png     # Live enterprise control tower telemetry
+├── figures/                                               # Publication figures extracted from final manuscript
+│   ├── fig1_introduction.png                              # Fig 1: ETA failure causes & sustainability-oriented uses
+│   ├── fig2_background.jpeg                               # Fig 2: Corridor geometry & D-TAC response curves
+│   ├── fig3_methodology.png                               # Fig 3: Leakage-safe development & inference pipeline
+│   ├── fig4_sota_benchmark_comparison.png                 # Fig 4: Held-out error, SLA compliance & Pareto trade-offs
+│   ├── fig5_dynamic_circuity_and_osrm_calibration.png     # Fig 5: D-TAC calibration vs OSRM & terrain residuals
+│   ├── fig6_component_ablation_study.png                  # Fig 6: Component ablation (distance, loss & terminal features)
+│   ├── fig7_shap_explainability_and_interactions.png      # Fig 7: TreeSHAP global attribution & hub-congestion dependence
+│   ├── fig8_huber_loss_convergence_and_latency.png        # Fig 8: Convergence concept & single-item inference latency
+│   ├── fig9_spatiotemporal_zone_and_dow_error.png         # Fig 9: Origin–destination MAE & day-of-week dwell diagnostics
+│   ├── fig10_huber_delta_sensitivity_and_influence.png    # Fig 10: Huber threshold sensitivity & bounded influence
+│   ├── fig11_concurrency_throughput_and_latency_scaling.png # Fig 11: Concurrency throughput & latency percentiles
+│   ├── fig12_live_control_tower_telemetry.png             # Fig 12: Control-tower telemetry snapshot & exception labels
+│   ├── fig13_tcs_sustainability_decision_case.png         # Fig 13: TCS Express Pakistan trunk-corridor decision case
+│   └── fig14_prospective_verification_design.png          # Fig 14: Prospective dock/yard trial verification design
 │
-├── results/                                       # Raw experimental outputs
-│   ├── benchmark_results.csv                      # Model comparison metrics
-│   ├── comprehensive_sota_benchmark.csv           # Cross-validation logs
-│   ├── factorial_ablation_study.csv               # Feature ablation matrix
-│   ├── sample_X_test.npy                          # Test split features (exact reproduction)
-│   └── shap_values.npy                            # SHAP explainability values
+├── results/                                               # Experimental outputs
+│   ├── benchmark_results.csv                              # Model comparison metrics
+│   ├── comprehensive_sota_benchmark.csv                   # Held-out & cross-validation metrics
+│   ├── factorial_ablation_study.csv                       # Component ablation matrix
+│   ├── sample_X_test.npy                                  # Test split features
+│   └── shap_values.npy                                    # TreeSHAP attributions
 │
-├── scripts/                                       # Official reproduction pipeline
-│   ├── export_waybills_dataset.py                 # Dataset extraction, anonymization & SHA-256 verification
-│   └── run_experiments.py                         # SOTA benchmark (8 baselines + D-TAC-GBR), 4-way ablation, SHAP, and paired t-tests
+├── scripts/                                               # Reproduction pipeline
+│   ├── export_waybills_dataset.py                         # Dataset export & anonymization script
+│   └── run_experiments.py                                 # SOTA benchmark, ablation, SHAP & statistical tests
 │
-├── CITATION.cff                                   # Machine-readable citation metadata
-├── LICENSE                                        # Dual: MIT (code) + CC BY 4.0 (data)
-├── requirements.txt                               # Pinned Python dependencies
+├── CITATION.cff                                           # Machine-readable citation metadata
+├── LICENSE                                                # Dual: MIT (code) + CC BY 4.0 (data)
+├── requirements.txt                                       # Pinned Python dependencies
 └── README.md
 ```
 
@@ -228,27 +226,26 @@ print(f"✅ SHA-256 verified: {digest}")
 python scripts/run_experiments.py
 ```
 
-This single command executes the complete experimental suite:
-- Benchmarks all 8 baseline architectures alongside the proposed D-TAC-GBR model (Table I).
-- Executes the 4-way factorial ablation study across circuity, loss, and hub dwell configurations (Table II).
-- Computes TreeSHAP feature attributions and inter-feature interactions (Table III).
-- Performs rigorous paired Student's $t$-tests ($t = 2.588, p = 0.0097$) and Wilcoxon signed-rank tests (Table IV).
-- Saves all structured outputs to `results/`.
+This command executes the experimental suite:
+- Benchmarks baseline architectures alongside D-TAC-GBR.
+- Runs the component ablation across circuity, loss function, and terminal features.
+- Computes TreeSHAP feature attributions and paired statistical significance tests ($t$-test and Wilcoxon signed-rank test).
+- Writes structured outputs to `results/`.
 
 ---
 
 ## 💻 Environment Specifications
 
-Benchmarks were executed on the following hardware:
+The experimental environment reported in the manuscript:
 
 | Component | Specification |
 |:---|:---|
-| **Processor** | AMD Ryzen 7 / Intel Core i7 (8 cores, 16 threads, 3.8 GHz) |
-| **Memory** | 32 GB DDR4 |
-| **OS** | Windows 11 Enterprise (26100) / Ubuntu 22.04 LTS |
-| **Python** | 3.11.8 (CPython, x86_64) |
-| **BLAS/LAPACK** | OpenBLAS 0.3.26 |
-| **Accelerator** | None required (CPU-only) |
+| **Processor** | Dual AMD EPYC 7763 (128 physical cores, 256 threads) |
+| **Memory** | 256 GB DDR4-3200 ECC RAM |
+| **Storage** | 3.84 TB PCIe Gen 4 NVMe |
+| **OS** | Ubuntu 22.04.4 LTS (Linux kernel 5.15.0-105-generic) |
+| **Python & Stack** | Python 3.11.9 · scikit-learn 1.5.1 · XGBoost 3.4.1 · LightGBM 4.7.0 · CatBoost 1.2.10 · SHAP 0.54.1 |
+| **Accelerator** | None required (CPU-only inference) |
 
 ---
 
@@ -257,13 +254,14 @@ Benchmarks were executed on the following hardware:
 If you use this dataset, code, or methodology in your research, please cite:
 
 ```bibtex
-@article{bashir2026topography,
-  title   = {Topography-Adaptive Road Circuity and Robust Gradient Boosting
-             for Multi-Carrier Freight Transportation {ETA} Prediction},
-  author  = {Bashir, Umer and Shoukat, Muhammad Usman and Shams, Muhammad Usman},
-  journal = {IEEE Transactions on Intelligent Transportation Systems},
+@article{bashir2026sustainability_eta,
+  title   = {Spaceborne Terrain Sensing and Robust Gradient Boosting for Multi-Carrier
+             Freight ETA Prediction Toward Sustainable Logistics Operations},
+  author  = {Bashir, Umer and Yang, Jiaqi and Abraham, John and Almujibah, Hamad and
+             Abu Saq, Mohammed and Al Hatailah, Hussain and Shams, Muhammad Usman},
+  journal = {Sustainability},
   year    = {2026},
-  note    = {Under Review}
+  note    = {Revised Manuscript}
 }
 ```
 
@@ -271,10 +269,10 @@ If you use this dataset, code, or methodology in your research, please cite:
 
 ## ⚖ Reproducibility Statement
 
-This repository strictly complies with open-science reproducibility standards. All proprietary shipper/consignee entities are anonymized per GDPR Art. 32 and HIPAA Safe Harbor protocols. Spatial coordinates retain precise road-network circuity, elevation topology, and empirical transit distributions. Every number reported in Tables I–IV and Figures 1–12 of the manuscript can be deterministically reproduced from the scripts and dataset provided in this repository.
+This repository supports open-science reproducibility across all reported tables and figures (Figures 1–14) using anonymized multi-carrier records, documented hyperparameter grids, fixed random seeds, and CPU-only execution.
 
 ---
 
 <p align="center">
-  <sub>Companion Platform: <a href="https://github.com/ubashir43/Apex-Logistics-AI-Autonomous-Multi-Carrier-Fleet-Control-Tower-Platform">Apex Logistics AI</a> — The production deployment of this research as an autonomous logistics intelligence platform.</sub>
+  <sub>Companion Platform: <a href="https://github.com/ubashir43/Apex-Logistics-AI-Autonomous-Multi-Carrier-Fleet-Control-Tower-Platform">Apex Logistics AI</a> — Control-tower integration platform accompanying this research.</sub>
 </p>
